@@ -75,6 +75,36 @@ jobs:
             **.rb
             **.php
 
+      # ── 4b. Debug: Log changed files details ───────────────
+      - name: "🪵 Debug - PR & Changed Files Info"
+        run: |
+          echo "========================================"
+          echo "         PR CONTEXT DETAILS"
+          echo "========================================"
+          echo "PR Number     : ${{ github.event.pull_request.number }}"
+          echo "PR Head Ref   : ${{ github.event.pull_request.head.ref }}"
+          echo "PR Base Ref   : ${{ github.event.pull_request.base.ref }}"
+          echo "PR Head SHA   : ${{ github.event.pull_request.head.sha }}"
+          echo "PR Base SHA   : ${{ github.event.pull_request.base.sha }}"
+          echo "Event Name    : ${{ github.event_name }}"
+          echo "Action        : ${{ github.event.action }}"
+          echo ""
+          echo "========================================"
+          echo "      CHANGED FILES STEP OUTPUTS"
+          echo "========================================"
+          echo "any_changed       : ${{ steps.changed-files.outputs.any_changed }}"
+          echo "all_changed_files : ${{ steps.changed-files.outputs.all_changed_files }}"
+          echo "added_files       : ${{ steps.changed-files.outputs.added_files }}"
+          echo "modified_files    : ${{ steps.changed-files.outputs.modified_files }}"
+          echo "deleted_files     : ${{ steps.changed-files.outputs.deleted_files }}"
+          echo "all_changed_and_modified_files : ${{ steps.changed-files.outputs.all_changed_and_modified_files }}"
+          echo ""
+          echo "========================================"
+          echo "       FILE COUNT SUMMARY"
+          echo "========================================"
+          FILE_COUNT=$(echo "${{ steps.changed-files.outputs.all_changed_files }}" | tr '\n' '\n' | grep -c . || true)
+          echo "Total changed files: $FILE_COUNT"
+
       # ── 5. Run Security Guardian scan ──────────────────────
       - name: "🔍 Run Security Guardian Agent"
         id: scan
@@ -90,6 +120,29 @@ jobs:
           COMMIT_SHA: ${{ github.event.pull_request.head.sha }}
           CHANGED_FILES: ${{ steps.changed-files.outputs.all_changed_files }}
         run: |
+          echo "========================================"
+          echo "    SCAN STEP - ENV VAR DEBUG"
+          echo "========================================"
+          echo "PR_NUMBER  : $PR_NUMBER"
+          echo "PR_AUTHOR  : $PR_AUTHOR"
+          echo "PR_BRANCH  : $PR_BRANCH"
+          echo "REPO_NAME  : $REPO_NAME"
+          echo "COMMIT_SHA : $COMMIT_SHA"
+          echo ""
+          echo "CHANGED_FILES env var contents:"
+          echo "---START---"
+          echo "$CHANGED_FILES"
+          echo "---END---"
+          echo ""
+          echo "CHANGED_FILES length: ${#CHANGED_FILES}"
+          echo ""
+          if [ -z "$CHANGED_FILES" ]; then
+            echo "⚠️  WARNING: CHANGED_FILES is EMPTY!"
+          else
+            echo "✅ CHANGED_FILES has content, proceeding with scan..."
+          fi
+          echo "========================================"
+          echo ""
           python scripts/scan_pr.py
 
       # ── 6. Upload scan artifacts ───────────────────────────
