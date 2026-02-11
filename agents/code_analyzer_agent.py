@@ -38,7 +38,7 @@ class CodeAnalyzerAgent:
     
     def __init__(self, config: Dict[str, Any]):
         self.config = config
-        self.model_name = config.get('gemini', {}).get('model_name', 'gemini-2.0-flash-exp')
+        self.model_name = config.get('gemini', {}).get('model_name', 'gemini-2.0-flash')
         self.temperature = config.get('gemini', {}).get('temperature', 0.2)
         self.confidence_threshold = config.get('agents', {}).get('code_analyzer', {}).get('confidence_threshold', 0.7)
         
