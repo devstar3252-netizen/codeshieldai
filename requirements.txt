@@ -1,0 +1,48 @@
+# Core Dependencies
+google-cloud-aiplatform>=1.38.0
+google-generativeai>=0.3.0
+vertexai>=1.38.0
+
+# Web Framework
+fastapi>=0.104.0
+uvicorn>=0.24.0
+pydantic>=2.5.0
+
+# GitHub Integration
+PyGithub>=2.1.1
+requests>=2.31.0
+
+# Security & Analysis Tools
+bandit>=1.7.5
+safety>=2.3.5
+semgrep>=1.45.0
+
+# Code Analysis
+astroid>=3.0.0
+pylint>=3.0.0
+radon>=6.0.1
+
+# Secret Detection
+detect-secrets>=1.4.0
+truffleHog>=2.2.1
+
+# Data & Logging
+google-cloud-bigquery>=3.13.0
+python-dotenv>=1.0.0
+pyyaml>=6.0.1
+
+# Utilities
+httpx>=0.25.0
+aiohttp>=3.9.0
+tenacity>=8.2.3
+
+# Testing
+pytest>=7.4.3
+pytest-asyncio>=0.21.1
+pytest-cov>=4.1.0
+
+# Code Quality
+black>=23.11.0
+isort>=5.12.0
+flake8>=6.1.0
+mypy>=1.7.0

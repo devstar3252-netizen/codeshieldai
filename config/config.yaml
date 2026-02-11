@@ -1,0 +1,160 @@
+# Shift-Left Security Guardian Configuration
+
+# Google Cloud Settings
+google_cloud:
+  project_id: "your-project-id"
+  location: "us-central1"
+  
+# Gemini Model Configuration
+gemini:
+  model_name: "gemini-2.5-flash"
+  temperature: 0.2
+  max_output_tokens: 8192
+  top_p: 0.95
+  top_k: 40
+
+# Agent Configuration
+agents:
+  code_analyzer:
+    enabled: true
+    confidence_threshold: 0.7
+    max_retries: 3
+    
+  vulnerability_classifier:
+    enabled: true
+    use_cvss_scoring: true
+    map_to_owasp: true
+    map_to_cwe: true
+    
+  secure_refactor:
+    enabled: true
+    preserve_business_logic: true
+    validate_syntax: true
+    max_refactor_attempts: 3
+    
+  compliance_reporter:
+    enabled: true
+    include_risk_score: true
+    include_remediation: true
+    include_references: true
+
+# Security Scanning Tools
+tools:
+  static_scanner:
+    enabled: true
+    scan_patterns:
+      - hardcoded_credentials
+      - api_keys
+      - passwords
+      - tokens
+      
+  ast_parser:
+    enabled: true
+    detect_patterns:
+      - sql_injection
+      - command_injection
+      - xss
+      - path_traversal
+      
+  secret_detector:
+    enabled: true
+    entropy_threshold: 4.5
+    patterns:
+      - aws_access_key
+      - github_token
+      - private_key
+      - jwt_token
+
+# Vulnerability Detection Rules
+vulnerability_rules:
+  sql_injection:
+    severity: "HIGH"
+    owasp_category: "A03:2021-Injection"
+    cwe_id: "CWE-89"
+    
+  hardcoded_credentials:
+    severity: "CRITICAL"
+    owasp_category: "A07:2021-Identification and Authentication Failures"
+    cwe_id: "CWE-798"
+    
+  xss:
+    severity: "HIGH"
+    owasp_category: "A03:2021-Injection"
+    cwe_id: "CWE-79"
+    
+  command_injection:
+    severity: "CRITICAL"
+    owasp_category: "A03:2021-Injection"
+    cwe_id: "CWE-78"
+    
+  insecure_deserialization:
+    severity: "HIGH"
+    owasp_category: "A08:2021-Software and Data Integrity Failures"
+    cwe_id: "CWE-502"
+
+# Risk Scoring
+risk_scoring:
+  enabled: true
+  formula: "severity * exploitability * exposure"
+  weights:
+    severity: 0.4
+    exploitability: 0.35
+    exposure: 0.25
+  thresholds:
+    critical: 8.0
+    high: 6.0
+    medium: 4.0
+    low: 2.0
+
+# GitHub Integration
+github:
+  enabled: true
+  auto_comment: true
+  create_patch_file: true
+  auto_approve_threshold: 3.0  # Auto-approve if risk score < 3.0
+  
+# BigQuery Logging
+bigquery:
+  enabled: true
+  dataset_id: "security_guardian_logs"
+  table_id: "vulnerability_scans"
+  log_fields:
+    - pr_id
+    - developer
+    - vulnerability_type
+    - severity
+    - fix_applied
+    - timestamp
+    - risk_score
+    - time_saved
+
+# SAP-Specific Rules
+sap_rules:
+  enabled: true
+  check_destinations: true
+  check_rfc_configs: true
+  check_cap_security: true
+  check_cloud_foundry: true
+
+# False Positive Reduction
+false_positive_reduction:
+  enabled: true
+  require_dual_agent_agreement: true
+  confidence_threshold: 0.8
+  whitelist_patterns:
+    - "test_*.py"
+    - "mock_*.py"
+
+# Performance Settings
+performance:
+  max_concurrent_agents: 4
+  timeout_seconds: 300
+  cache_enabled: true
+  cache_ttl_seconds: 3600
+
+# Logging
+logging:
+  level: "INFO"
+  format: "json"
+  output: "console"
+  file_path: "logs/security_guardian.log"
