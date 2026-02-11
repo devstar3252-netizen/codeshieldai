@@ -178,6 +178,32 @@ class SecurityGuardianOrchestrator:
         
         print(f"  Generated {len(refactored_results)} secure refactors\n")
         
+        # Save refactored code to files
+        secure_output_dir = os.path.join(os.path.dirname(file_path), "secure_code")
+        if not os.path.exists(secure_output_dir):
+            try:
+                os.makedirs(secure_output_dir)
+            except Exception:
+                # Fallback if we can't create in the source dir (e.g. read only)
+                secure_output_dir = "secure_code"
+                os.makedirs(secure_output_dir, exist_ok=True)
+                
+        for idx, refactor in enumerate(refactored_results):
+            # Create a filename for the secure version
+            base_name = os.path.basename(file_path)
+            name, ext = os.path.splitext(base_name)
+            vuln_type_slug = refactor['vulnerability_type'].lower().replace(' ', '_').replace('/', '_')
+            secure_filename = f"{name}_secure_{vuln_type_slug}{ext}"
+            secure_path = os.path.join(secure_output_dir, secure_filename)
+            
+            with open(secure_path, 'w') as f:
+                f.write(f"# Secure Refactor for: {refactor['vulnerability_type']}\n")
+                f.write(f"# Explanation: {refactor['explanation']}\n\n")
+                f.write(refactor['refactored_code'])
+            
+            print(f"  💾 Saved secure code to: {secure_path}")
+            refactor['secure_file_path'] = secure_path
+        
         # Step 4: Generate compliance report
         print("📄 Step 4: Generating compliance report...")
         pr_info = {
