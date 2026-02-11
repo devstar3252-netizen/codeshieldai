@@ -67,7 +67,11 @@ class SecurityGuardianOrchestrator:
         self.config['gemini_api_key'] = os.getenv('GEMINI_API_KEY')
         
         # Initialize all agents
-        print("🚀 Initializing Security Guardian Agents...")
+        model_name = self.config.get('gemini', {}).get('model_name', 'NOT SET')
+        api_key_set = bool(self.config.get('gemini_api_key'))
+        print(f"🚀 Initializing Security Guardian Agents...")
+        print(f"  📌 Model: {model_name}")
+        print(f"  🔑 API Key: {'SET' if api_key_set else '❌ MISSING!'}")
         self.code_analyzer = CodeAnalyzerAgent(self.config)
         print("  ✓ Code Analyzer Agent initialized")
         

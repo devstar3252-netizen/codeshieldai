@@ -23,8 +23,8 @@ try:
     print("✅ Gemini configured successfully")
     
     # Test with a simple prompt
-    model = genai.GenerativeModel('gemini-2.5-flash')
-    print("✅ Model initialized: gemini-2.5-flash")
+    model = genai.GenerativeModel('gemini-2.0-flash')
+    print("✅ Model initialized: gemini-2.0-flash")
     
     print("\n🧪 Testing API with a simple security question...")
     response = model.generate_content("What is SQL injection in one sentence?")
