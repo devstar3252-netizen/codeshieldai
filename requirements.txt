@@ -1,24 +1,14 @@
-# ======================================================================
-# Core Dependencies (Required)
-# ======================================================================
 google-generativeai>=0.3.0
 python-dotenv>=1.0.0
 pyyaml>=6.0.1
 requests>=2.31.0
 PyGithub>=2.1.1
 
-# ======================================================================
-# CVE Verification - Browser Automation (Required for Git Flow)
-# ======================================================================
 browser-use>=0.1.0
 playwright>=1.40.0
 langchain-google-genai>=1.0.0
 
-# ======================================================================
-# Optional Dependencies (Install as needed)
-# ======================================================================
 
-# Advanced Features (Research Agent, Mock Compiler)
 aiohttp>=3.9.0
 feedparser>=6.0.10
 beautifulsoup4>=4.12.0
@@ -26,36 +16,31 @@ lxml>=4.9.0
 docker>=6.1.0
 functions-framework>=3.5.0
 
-# Google Cloud (Vertex AI, Cloud Run)
-# google-cloud-aiplatform>=1.38.0
-# vertexai>=1.38.0
-# google-cloud-run>=0.10.0
-# google-cloud-functions>=1.13.0
-# google-cloud-build>=3.19.0
+Google Cloud (Vertex AI, Cloud Run)
+google-cloud-aiplatform>=1.38.0
+vertexai>=1.38.0
+google-cloud-run>=0.10.0
+google-cloud-functions>=1.13.0
+google-cloud-build>=3.19.0
 
-# Web API Server
 fastapi>=0.104.0
 uvicorn>=0.24.0
 pydantic>=2.5.0
 
-# Additional Security Tools
-# bandit>=1.7.5
-# safety>=2.3.5
-# semgrep>=1.45.0
-# detect-secrets>=1.4.0
+bandit>=1.7.5
+safety>=2.3.5
+semgrep>=1.45.0
+detect-secrets>=1.4.0
 
-# Code Analysis
-# astroid>=3.0.0
-# pylint>=3.0.0
-# radon>=6.0.1
+astroid>=3.0.0
+pylint>=3.0.0
+radon>=6.0.1
 
-# Testing
-# pytest>=7.4.3
-# pytest-asyncio>=0.21.1
-# pytest-cov>=4.1.0
+pytest>=7.4.3
+pytest-asyncio>=0.21.1
+pytest-cov>=4.1.0
 
-# Code Quality
-# black>=23.11.0
-# isort>=5.12.0
-# flake8>=6.1.0
-# mypy>=1.7.0
+black>=23.11.0
+isort>=5.12.0
+flake8>=6.1.0
+mypy>=1.7.0
