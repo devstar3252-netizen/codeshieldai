@@ -64,9 +64,10 @@ class SecureRefactorAgent:
 2. **Preserve business logic** - the code must do the same thing functionally
 3. **Follow best practices** for {language}
 4. **Add security comments** explaining the fix
-5. **Ensure code compiles** and runs correctly
+5. **Ensure code compiles** and runs correctly - do NOT provide just a snippet, provide the FULL corrected code block that can replace the original.
 6. **Use modern, idiomatic** {language} patterns
 7. **Follow SAP coding standards** if applicable
+8. **Verify libraries**: Ensure any imported libraries (like 'html') actually exist in standard python or common packages.
 
 **Common Secure Patterns**:
 
@@ -101,13 +102,14 @@ subprocess.run(['ping', user_input], check=True)
 # ❌ Vulnerable
 html = f"<div>{{user_input}}</div>"
 # ✅ Secure
-from html import escape
-html = f"<div>{{escape(user_input)}}</div>"
+import html
+safe_input = html.escape(user_input)
+html = f"<div>{{safe_input}}</div>"
 ```
 
 **Output Format** (JSON only):
 {{
-  "refactored_code": "The complete secure code",
+  "refactored_code": "The COMPLETE secure code block (function or class) that is fully compilable/runnable",
   "explanation": "Clear explanation of what was changed and why",
   "changes_made": [
     "Replaced string concatenation with parameterized query",
@@ -156,7 +158,7 @@ Provide ONLY the JSON output, no additional text.
             
             # Robust JSON extraction
             import re
-            json_match = re.search(r'\{.*\}', response_text, re.DOTALL)
+            json_match = re.search(r'(\{.*\})', response_text, re.DOTALL)
             if json_match:
                 response_text = json_match.group(0)
             elif response_text.startswith('```'):
@@ -166,16 +168,39 @@ Provide ONLY the JSON output, no additional text.
             
             response_text = response_text.strip()
             
-            result = json.loads(response_text)
+            try:
+                result = json.loads(response_text)
+            except json.JSONDecodeError:
+                # Fallback: try to fix common JSON issues or use raw text if simple
+                print(f"Warning: Failed to parse JSON response. Raw: {response_text[:100]}...")
+                return SecureRefactorResult(
+                    original_code=vulnerable_code,
+                    refactored_code="# Error parsing AI response",
+                    explanation="Failed to parse AI response",
+                    changes_made=[],
+                    security_improvements=[],
+                    preserves_logic=False,
+                    compiles=False
+                )
             
+            refactored_code = result.get('refactored_code', '')
+            
+            # Simple syntax check for Python
+            compiles = True
+            if language.lower() == 'python':
+                try:
+                    compile(refactored_code, '<string>', 'exec')
+                except SyntaxError:
+                    compiles = False
+
             return SecureRefactorResult(
                 original_code=vulnerable_code,
-                refactored_code=result.get('refactored_code', ''),
+                refactored_code=refactored_code,
                 explanation=result.get('explanation', ''),
                 changes_made=result.get('changes_made', []),
                 security_improvements=result.get('security_improvements', []),
                 preserves_logic=result.get('preserves_logic', True),
-                compiles=True  # Would need actual compilation check
+                compiles=compiles
             )
             
         except Exception as e:
