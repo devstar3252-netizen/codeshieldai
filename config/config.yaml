@@ -38,51 +38,6 @@ agents:
     include_risk_score: true
     include_remediation: true
     include_references: true
-  
-  cve_verifier:
-    enabled: true
-    confidence_threshold: 0.7
-    max_discrepancy_count: 2
-    use_browser_verification: true
-    timeout_seconds: 30
-    browser_headless: false  # Set to false to see browser progress
-  
-  research_agent:
-    enabled: true
-    feed_check_interval: 3600  # Check feeds every hour
-    continuous_monitoring: false
-    max_vulnerabilities: 10000
-    storage_path: "vulnerability_intel.db"
-    search_depth: 100
-    browser_headless: false  # Set to false to see browser progress
-  
-  mock_compiler:
-    enabled: true
-    default_environment: "docker"  # docker, cloud_run, cloud_function, local
-    timeout: 30
-    memory_limit: "512Mi"
-    cpu_limit: "1"
-    network_isolated: true
-  
-  mwdb_integration:
-    enabled: false  # Enable when MWDB is configured
-    url: "https://mwdb.cert.pl"
-    api_key: ""  # Set via MWDB_API_KEY environment variable
-    auto_submit: false
-    min_confidence: 0.7
-  
-  golang_scanner:
-    enabled: true
-    scan_base64_strings: true
-    detect_race_conditions: true
-    check_unsafe_pointers: true
-
-# Verification Settings
-verification:
-  confidence_threshold: 0.7
-  max_discrepancy_count: 2
-  browser_timeout: 30
-  enable_fallback: true
 
 # Security Scanning Tools
 tools:
