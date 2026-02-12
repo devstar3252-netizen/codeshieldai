@@ -19,12 +19,11 @@ langchain-google-genai>=1.0.0
 # ======================================================================
 
 # Advanced Features (Research Agent, Mock Compiler)
-aiohttp>=3.9.0
-feedparser>=6.0.10
-beautifulsoup4>=4.12.0
-lxml>=4.9.0
-docker>=6.1.0
-functions-framework>=3.5.0
+# aiohttp>=3.9.0
+# feedparser>=6.0.10
+# beautifulsoup4>=4.12.0
+# lxml>=4.9.0
+# docker>=6.1.0
 
 # Google Cloud (Vertex AI, Cloud Run)
 # google-cloud-aiplatform>=1.38.0
@@ -34,9 +33,9 @@ functions-framework>=3.5.0
 # google-cloud-build>=3.19.0
 
 # Web API Server
-fastapi>=0.104.0
-uvicorn>=0.24.0
-pydantic>=2.5.0
+# fastapi>=0.104.0
+# uvicorn>=0.24.0
+# pydantic>=2.5.0
 
 # Additional Security Tools
 # bandit>=1.7.5
