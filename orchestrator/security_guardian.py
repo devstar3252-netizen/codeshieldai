@@ -98,18 +98,34 @@ class SecurityGuardianOrchestrator:
         self.reporter = ComplianceReporterAgent(self.config)
         print("  ✓ Compliance Reporter Agent initialized")
         
-        # Initialize new agents
-        self.research_agent = SecurityResearchAgent(self.config)
-        print("  ✓ Security Research Agent initialized")
+        # Initialize optional agents (may not be available without extra dependencies)
+        try:
+            self.research_agent = SecurityResearchAgent(self.config)
+            print("  ✓ Security Research Agent initialized")
+        except Exception as e:
+            self.research_agent = None
+            print(f"  ⚠️  Security Research Agent unavailable (requires aiohttp, feedparser)")
         
-        self.mock_compiler = MockCompilerAgent(self.config)
-        print("  ✓ Mock Compiler Agent initialized")
+        try:
+            self.mock_compiler = MockCompilerAgent(self.config)
+            print("  ✓ Mock Compiler Agent initialized")
+        except Exception as e:
+            self.mock_compiler = None
+            print(f"  ⚠️  Mock Compiler Agent unavailable (requires docker)")
         
-        self.mwdb_agent = MWDBIntegrationAgent(self.config)
-        print("  ✓ MWDB Integration Agent initialized")
+        try:
+            self.mwdb_agent = MWDBIntegrationAgent(self.config)
+            print("  ✓ MWDB Integration Agent initialized")
+        except Exception as e:
+            self.mwdb_agent = None
+            print(f"  ⚠️  MWDB Integration Agent unavailable")
         
-        self.golang_scanner = GolangSecurityScanner()
-        print("  ✓ Golang Security Scanner initialized")
+        try:
+            self.golang_scanner = GolangSecurityScanner()
+            print("  ✓ Golang Security Scanner initialized")
+        except Exception as e:
+            self.golang_scanner = None
+            print(f"  ⚠️  Golang Security Scanner unavailable")
         
         print("✅ All agents ready!\n")
     
@@ -288,6 +304,9 @@ class SecurityGuardianOrchestrator:
         if not file_path.endswith('.go'):
             return []
         
+        if not self.golang_scanner:
+            return []
+        
         golang_vulns = self.golang_scanner.scan_code(code, file_path)
         results = []
         for vuln in golang_vulns:
@@ -304,6 +323,9 @@ class SecurityGuardianOrchestrator:
     
     async def check_security_intelligence_async(self, code: str, file_path: str) -> List[Dict[str, Any]]:
         """Check code against security intelligence database"""
+        if not self.research_agent:
+            return []
+        
         matches = []
         file_ext = file_path.split('.')[-1] if '.' in file_path else 'unknown'
         language_map = {'py': 'Python', 'go': 'Go', 'js': 'Node.js', 'java': 'Java'}
@@ -326,6 +348,9 @@ class SecurityGuardianOrchestrator:
     
     async def analyze_with_mwdb_async(self, code: str, file_path: str) -> Dict[str, Any]:
         """Analyze code with MWDB malware database"""
+        if not self.mwdb_agent:
+            return {'status': 'unavailable', 'message': 'MWDB agent not initialized'}
+        
         try:
             result = await self.mwdb_agent.submit_code(code, file_path)
             iocs = await self.mwdb_agent.check_iocs(code)

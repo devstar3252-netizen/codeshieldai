@@ -12,8 +12,6 @@ This agent continuously monitors security feeds and sources:
 """
 
 import asyncio
-import aiohttp
-import feedparser
 import re
 import json
 import sqlite3
@@ -29,12 +27,24 @@ from urllib.parse import quote_plus
 if sys.platform == "win32":
     sys.stdout.reconfigure(encoding='utf-8')
 
+# Optional imports with fallbacks
+try:
+    import aiohttp
+    AIOHTTP_AVAILABLE = True
+except ImportError:
+    AIOHTTP_AVAILABLE = False
+
+try:
+    import feedparser
+    FEEDPARSER_AVAILABLE = True
+except ImportError:
+    FEEDPARSER_AVAILABLE = False
+
 try:
     import google.generativeai as genai
     GENAI_AVAILABLE = True
 except ImportError:
     GENAI_AVAILABLE = False
-    print("⚠️  google-generativeai not available")
 
 try:
     from browser_use import Agent as BrowserAgent
@@ -244,6 +254,14 @@ class SecurityResearchAgent:
     
     async def _parse_rss_feed(self, name: str, url: str) -> int:
         """Parse RSS feed"""
+        if not AIOHTTP_AVAILABLE:
+            print(f"  ⚠️  {name}: aiohttp not available, skipping")
+            return 0
+        
+        if not FEEDPARSER_AVAILABLE:
+            print(f"  ⚠️  {name}: feedparser not available, skipping")
+            return 0
+        
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.get(url, timeout=aiohttp.ClientTimeout(total=30)) as response:
@@ -267,6 +285,10 @@ class SecurityResearchAgent:
     
     async def _parse_json_feed(self, name: str, url: str) -> int:
         """Parse JSON feed (e.g., CISA KEV)"""
+        if not AIOHTTP_AVAILABLE:
+            print(f"  ⚠️  {name}: aiohttp not available, skipping")
+            return 0
+        
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.get(url, timeout=aiohttp.ClientTimeout(total=30)) as response:
