@@ -12,6 +12,7 @@ import os
 import sys
 import yaml
 import json
+import asyncio
 from typing import Dict, List, Any, Optional
 from dataclasses import dataclass, asdict
 from dotenv import load_dotenv
@@ -28,8 +29,13 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from agents.code_analyzer_agent import CodeAnalyzerAgent, Vulnerability
 from agents.vulnerability_classifier_agent import VulnerabilityClassifierAgent
+from agents.cve_verifier_agent import CVEVerifierAgent
 from agents.secure_refactor_agent import SecureRefactorAgent
 from agents.compliance_reporter_agent import ComplianceReporterAgent
+from agents.research_agent import SecurityResearchAgent
+from agents.mock_compiler_agent import MockCompilerAgent
+from agents.mwdb_integration_agent import MWDBIntegrationAgent
+from tools.golang_scanner import GolangSecurityScanner
 
 
 @dataclass
@@ -46,6 +52,11 @@ class SecurityScanResult:
     compliance_report: Dict[str, Any]
     pr_comment: str
     patches: List[str]
+    verification_results: List[Dict[str, Any]] = None  # CVE verification results
+    golang_vulnerabilities: List[Dict[str, Any]] = None  # Golang-specific issues
+    mwdb_analysis: Dict[str, Any] = None  # MWDB malware analysis
+    test_results: Dict[str, Any] = None  # Mock compiler test results
+    intelligence_matches: List[Dict[str, Any]] = None  # Security intel matches
 
 
 class SecurityGuardianOrchestrator:
@@ -78,11 +89,27 @@ class SecurityGuardianOrchestrator:
         self.classifier = VulnerabilityClassifierAgent(self.config)
         print("  ✓ Vulnerability Classifier Agent initialized")
         
+        self.verifier = CVEVerifierAgent(self.config)
+        print("  ✓ CVE Verifier Agent initialized")
+        
         self.refactor_agent = SecureRefactorAgent(self.config)
         print("  ✓ Secure Refactor Agent initialized")
         
         self.reporter = ComplianceReporterAgent(self.config)
         print("  ✓ Compliance Reporter Agent initialized")
+        
+        # Initialize new agents
+        self.research_agent = SecurityResearchAgent(self.config)
+        print("  ✓ Security Research Agent initialized")
+        
+        self.mock_compiler = MockCompilerAgent(self.config)
+        print("  ✓ Mock Compiler Agent initialized")
+        
+        self.mwdb_agent = MWDBIntegrationAgent(self.config)
+        print("  ✓ MWDB Integration Agent initialized")
+        
+        self.golang_scanner = GolangSecurityScanner()
+        print("  ✓ Golang Security Scanner initialized")
         
         print("✅ All agents ready!\n")
     
@@ -117,7 +144,8 @@ class SecurityGuardianOrchestrator:
                 refactored_code=[],
                 compliance_report={},
                 pr_comment="✅ No security vulnerabilities detected!",
-                patches=[]
+                patches=[],
+                verification_results=[]
             )
         
         # Step 2: Classify vulnerabilities
@@ -144,6 +172,45 @@ class SecurityGuardianOrchestrator:
                 'sap_guideline': classification.sap_guideline
             })
         print(f"  Classified {len(classified_vulns)} vulnerabilities\n")
+        
+        # Step 2.5: Verify classifications to reduce hallucinations
+        print("✅ Step 2.5: Verifying classifications against CVE/CWE databases...")
+        verified_vulns = []
+        verification_results = []
+        
+        for vuln in classified_vulns:
+            verification = self.verifier.verify_classification(
+                classification=vuln,
+                vulnerability_context=f"{vuln['description']} in code: {vuln['code_snippet'][:100]}..."
+            )
+            
+            verification_results.append({
+                'vulnerability_type': vuln['type'],
+                'confidence_score': verification.confidence_score,
+                'is_verified': verification.is_verified,
+                'should_publish': verification.should_publish,
+                'discrepancies': verification.discrepancies,
+                'verification_notes': verification.verification_notes
+            })
+            
+            # Add verification info to vulnerability
+            vuln['verification'] = {
+                'confidence': verification.confidence_score,
+                'verified': verification.is_verified,
+                'should_publish': verification.should_publish,
+                'notes': verification.verification_notes
+            }
+            
+            # Only include high-confidence vulnerabilities
+            if verification.should_publish:
+                verified_vulns.append(vuln)
+            else:
+                print(f"  ⚠️  Filtered out {vuln['type']} (low confidence: {verification.confidence_score*100:.0f}%)")
+        
+        print(f"  Verified {len(verified_vulns)}/{len(classified_vulns)} vulnerabilities\n")
+        
+        # Use verified vulnerabilities for further processing
+        classified_vulns = verified_vulns
         
         # Step 3: Refactor vulnerable code
         print("🔧 Step 3: Generating secure code refactors...")
@@ -212,8 +279,105 @@ class SecurityGuardianOrchestrator:
             refactored_code=refactored_results,
             compliance_report=asdict(report),
             pr_comment=pr_comment,
-            patches=patches
+            patches=patches,
+            verification_results=verification_results
         )
+    
+    async def scan_golang_code_async(self, code: str, file_path: str) -> List[Dict[str, Any]]:
+        """Scan Golang code for language-specific vulnerabilities"""
+        if not file_path.endswith('.go'):
+            return []
+        
+        golang_vulns = self.golang_scanner.scan_code(code, file_path)
+        results = []
+        for vuln in golang_vulns:
+            results.append({
+                'type': vuln.type,
+                'line': vuln.line,
+                'severity': vuln.severity,
+                'description': vuln.description,
+                'code_snippet': vuln.code_snippet,
+                'recommendation': vuln.recommendation,
+                'cwe_id': vuln.cwe_id
+            })
+        return results
+    
+    async def check_security_intelligence_async(self, code: str, file_path: str) -> List[Dict[str, Any]]:
+        """Check code against security intelligence database"""
+        matches = []
+        file_ext = file_path.split('.')[-1] if '.' in file_path else 'unknown'
+        language_map = {'py': 'Python', 'go': 'Go', 'js': 'Node.js', 'java': 'Java'}
+        language = language_map.get(file_ext, 'unknown')
+        
+        if language != 'unknown':
+            recent_vulns = self.research_agent.search_vulnerabilities(
+                query=language, severity='CRITICAL', days=90
+            )
+            for vuln in recent_vulns[:10]:
+                if any(product.lower() in code.lower() for product in vuln.affected_products):
+                    matches.append({
+                        'vuln_id': vuln.vuln_id,
+                        'title': vuln.title,
+                        'severity': vuln.severity,
+                        'cve_ids': vuln.cve_ids,
+                        'source': vuln.source
+                    })
+        return matches
+    
+    async def analyze_with_mwdb_async(self, code: str, file_path: str) -> Dict[str, Any]:
+        """Analyze code with MWDB malware database"""
+        try:
+            result = await self.mwdb_agent.submit_code(code, file_path)
+            iocs = await self.mwdb_agent.check_iocs(code)
+            return {
+                'status': result.status,
+                'malware_family': result.malware_family,
+                'confidence': result.confidence,
+                'tags': result.tags,
+                'iocs': iocs,
+                'sha256': result.sha256
+            }
+        except Exception as e:
+            return {'status': 'error', 'error': str(e), 'iocs': []}
+    
+    def scan_code_enhanced(self, code: str, file_path: str = "unknown.py") -> SecurityScanResult:
+        """Enhanced scan with Golang, MWDB, and intelligence checks"""
+        standard_result = self.scan_code(code, file_path)
+        
+        # Run enhanced scans asynchronously
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+        
+        try:
+            # Golang scan
+            golang_vulns = loop.run_until_complete(
+                self.scan_golang_code_async(code, file_path)
+            ) if file_path.endswith('.go') else []
+            
+            # Intelligence check
+            intel_matches = loop.run_until_complete(
+                self.check_security_intelligence_async(code, file_path)
+            )
+            
+            # MWDB analysis
+            mwdb_analysis = loop.run_until_complete(
+                self.analyze_with_mwdb_async(code, file_path)
+            ) if self.mwdb_agent.enabled else None
+            
+            # Update result
+            standard_result.golang_vulnerabilities = golang_vulns
+            standard_result.intelligence_matches = intel_matches
+            standard_result.mwdb_analysis = mwdb_analysis
+            
+            # Adjust risk score
+            if mwdb_analysis and mwdb_analysis.get('status') == 'malicious':
+                standard_result.risk_score = 10.0
+                standard_result.scan_status = "FAILED - MALWARE DETECTED"
+            
+        finally:
+            loop.close()
+        
+        return standard_result
     
     def scan_pr_diff(self, diff: str, pr_info: Dict[str, Any]) -> SecurityScanResult:
         """
